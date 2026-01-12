@@ -263,6 +263,8 @@
 	"aiAssistant.builder.notification.body": "Done building {workflowName}",
 	"aiAssistant.builder.notification.inputNeeded.title": "Input needed - n8n",
 	"aiAssistant.builder.notification.inputNeeded.body": "Waiting for your response on {workflowName}",
+	"aiAssistant.builder.notificationBanner.text": "Want to be notified when the agent finishes building?",
+	"aiAssistant.builder.notificationBanner.notify": "Notify",
 	"aiAssistant.newSessionModal.title.part1": "Start new",
 	"aiAssistant.newSessionModal.title.part2": "session",
 	"aiAssistant.newSessionModal.message": "You already have an active n8n AI session. Starting a new session will clear your current conversation history.",

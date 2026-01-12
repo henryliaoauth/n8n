@@ -35,6 +35,17 @@ vi.mock('./ExecuteMessage.vue', () => ({
 	}),
 }));
 
+// Mock NotificationPermissionBanner component
+vi.mock('./NotificationPermissionBanner.vue', () => ({
+	default: defineComponent({
+		name: 'NotificationPermissionBanner',
+		setup() {
+			return () =>
+				h('div', { 'data-test-id': 'notification-permission-banner' }, 'Notification Banner');
+		},
+	}),
+}));
+
 // Mock AskAssistantChat component
 vi.mock('@n8n/design-system/components/AskAssistantChat/AskAssistantChat.vue', () => ({
 	default: defineComponent({
@@ -88,6 +99,8 @@ vi.mock('@n8n/design-system/components/AskAssistantChat/AskAssistantChat.vue', (
 								}),
 							]
 						: null,
+					// Render inputHeader slot if it exists (for notification banner)
+					slots.inputHeader?.(),
 					// Render messagesFooter slot if it exists
 					slots.messagesFooter?.(),
 				]);
@@ -169,6 +182,16 @@ vi.mock('@/app/composables/usePageRedirectionHelper', () => ({
 	}),
 }));
 
+// Mock useBrowserNotifications
+const mockCanPrompt = { value: true };
+vi.mock('@/app/composables/useBrowserNotifications', () => ({
+	useBrowserNotifications: () => ({
+		canPrompt: mockCanPrompt,
+		requestPermission: vi.fn().mockResolvedValue({ permission: 'granted', wasRequested: true }),
+		recordDismissal: vi.fn(),
+	}),
+}));
+
 // Mock useDocumentVisibility
 let onDocumentVisibleCallback: (() => void) | null = null;
 vi.mock('@/app/composables/useDocumentVisibility', () => ({
@@ -196,6 +219,7 @@ describe('AskAssistantBuild', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		onDocumentVisibleCallback = null;
+		mockCanPrompt.value = true;
 
 		const pinia = createTestingPinia({
 			initialState: {
@@ -1255,6 +1279,108 @@ describe('AskAssistantBuild', () => {
 
 			// Verify clearDoneIndicatorTitle was called
 			expect(builderStore.clearDoneIndicatorTitle).toHaveBeenCalled();
+		});
+	});
+
+	describe('notification banner visibility', () => {
+		it('should not show notification banner when there are no messages', async () => {
+			builderStore.$patch({
+				chatMessages: [],
+			});
+			builderStore.hasMessages = false;
+
+			const { queryByTestId } = renderComponent();
+
+			await flushPromises();
+
+			expect(queryByTestId('notification-permission-banner')).not.toBeInTheDocument();
+		});
+
+		it('should show notification banner when hasMessages is true and canPrompt is true', async () => {
+			builderStore.$patch({
+				chatMessages: [
+					{ id: '1', role: 'user', type: 'text', content: 'Create a workflow' },
+				],
+			});
+			builderStore.hasMessages = true;
+			mockCanPrompt.value = true;
+
+			const { queryByTestId } = renderComponent();
+
+			await flushPromises();
+
+			expect(queryByTestId('notification-permission-banner')).toBeInTheDocument();
+		});
+
+		it('should not show notification banner when hasMessages is true but canPrompt is false', async () => {
+			builderStore.$patch({
+				chatMessages: [
+					{ id: '1', role: 'user', type: 'text', content: 'Create a workflow' },
+				],
+			});
+			builderStore.hasMessages = true;
+			mockCanPrompt.value = false;
+
+			const { queryByTestId } = renderComponent();
+
+			await flushPromises();
+
+			expect(queryByTestId('notification-permission-banner')).not.toBeInTheDocument();
+		});
+
+		it('should not show notification banner when hasMessages is false even if canPrompt is true', async () => {
+			builderStore.$patch({
+				chatMessages: [],
+			});
+			builderStore.hasMessages = false;
+			mockCanPrompt.value = true;
+
+			const { queryByTestId } = renderComponent();
+
+			await flushPromises();
+
+			expect(queryByTestId('notification-permission-banner')).not.toBeInTheDocument();
+		});
+
+		it('should correctly compute shouldShowNotificationBanner based on both conditions', async () => {
+			// Test case 1: Both conditions true - banner shows
+			builderStore.$patch({
+				chatMessages: [
+					{ id: '1', role: 'user', type: 'text', content: 'Create a workflow' },
+				],
+			});
+			builderStore.hasMessages = true;
+			mockCanPrompt.value = true;
+
+			const { queryByTestId } = renderComponent();
+
+			await flushPromises();
+
+			expect(queryByTestId('notification-permission-banner')).toBeInTheDocument();
+		});
+
+		it('should show notification banner for existing chat sessions', async () => {
+			// Simulate returning to an existing chat session with messages
+			builderStore.$patch({
+				chatMessages: [
+					{ id: '1', role: 'user', type: 'text', content: 'Create a workflow' },
+					{
+						id: '2',
+						role: 'assistant',
+						type: 'workflow-updated',
+						codeSnippet: JSON.stringify({ nodes: [], connections: {} }),
+					},
+				],
+			});
+			builderStore.hasMessages = true;
+			mockCanPrompt.value = true;
+
+			const { queryByTestId } = renderComponent();
+
+			await flushPromises();
+
+			// Banner should be shown for existing sessions where user can still be prompted
+			expect(queryByTestId('notification-permission-banner')).toBeInTheDocument();
 		});
 	});
 });

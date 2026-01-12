@@ -14,7 +14,9 @@ import type { RatingFeedback, WorkflowSuggestion } from '@n8n/design-system/type
 import { isTaskAbortedMessage, isWorkflowUpdatedMessage } from '@n8n/design-system/types/assistant';
 import { nodeViewEventBus } from '@/app/event-bus';
 import ExecuteMessage from './ExecuteMessage.vue';
+import NotificationPermissionBanner from './NotificationPermissionBanner.vue';
 import { usePageRedirectionHelper } from '@/app/composables/usePageRedirectionHelper';
+import { useBrowserNotifications } from '@/app/composables/useBrowserNotifications';
 import { useToast } from '@/app/composables/useToast';
 import { useDocumentVisibility } from '@/app/composables/useDocumentVisibility';
 import { WORKFLOW_SUGGESTIONS } from '@/app/constants/workflowSuggestions';
@@ -40,6 +42,7 @@ const route = useRoute();
 const { goToUpgrade } = usePageRedirectionHelper();
 const toast = useToast();
 const { onDocumentVisible } = useDocumentVisibility();
+const { canPrompt } = useBrowserNotifications();
 
 onDocumentVisible(() => {
 	builderStore.clearDoneIndicatorTitle();
@@ -49,6 +52,10 @@ onDocumentVisible(() => {
 const processedWorkflowUpdates = ref(new Set<string>());
 const shouldTidyUp = ref(false);
 const n8nChatRef = ref<InstanceType<typeof N8nAskAssistantChat>>();
+
+const shouldShowNotificationBanner = computed(() => {
+	return builderStore.hasMessages && canPrompt.value;
+});
 
 const user = computed(() => ({
 	firstName: usersStore.currentUser?.firstName ?? '',
@@ -347,6 +354,11 @@ defineExpose({
 			<template #header>
 				<slot name="header" />
 			</template>
+			<template #inputHeader>
+				<Transition name="slide">
+					<NotificationPermissionBanner v-if="shouldShowNotificationBanner" />
+				</Transition>
+			</template>
 			<template #messagesFooter>
 				<ExecuteMessage v-if="showExecuteMessage" @workflow-executed="onWorkflowExecuted" />
 			</template>
@@ -358,6 +370,18 @@ defineExpose({
 		</N8nAskAssistantChat>
 	</div>
 </template>
+
+<style lang="scss" scoped>
+.slide-enter-active,
+.slide-leave-active {
+	transition: transform var(--animation--duration) var(--animation--easing);
+}
+
+.slide-enter-from,
+.slide-leave-to {
+	transform: translateY(8px);
+}
+</style>
 
 <style lang="scss" module>
 .container {
