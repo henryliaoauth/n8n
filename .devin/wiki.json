@@ -1,0 +1,134 @@
+{
+  "repo_notes": [
+    {
+      "content": "n8n is a workflow automation platform using a monorepo architecture with pnpm workspaces. Focus on the workflow execution engine, node system, and AI/LangChain integration."
+    },
+    {
+      "content": "Key packages: core (execution engine), cli (backend API), editor-ui (Vue 3 frontend), nodes-base (integrations), @n8n/nodes-langchain (AI nodes)."
+    }
+  ],
+  "pages": [
+    {
+      "title": "Architecture Overview",
+      "purpose": "Monorepo structure, package relationships, and design principles"
+    },
+    {
+      "title": "Workflow Engine",
+      "purpose": "Core workflow execution system (packages/core)",
+      "parent": "Architecture Overview"
+    },
+    {
+      "title": "Workflow Class",
+      "purpose": "Managing workflow structure, nodes, and connections",
+      "parent": "Workflow Engine"
+    },
+    {
+      "title": "Execution Flow",
+      "purpose": "How workflows are executed step by step",
+      "parent": "Workflow Engine"
+    },
+    {
+      "title": "Node Connections",
+      "purpose": "How nodes are connected and data flows between them",
+      "parent": "Workflow Engine"
+    },
+    {
+      "title": "Backend Architecture",
+      "purpose": "Express server and REST API (packages/cli)",
+      "parent": "Architecture Overview"
+    },
+    {
+      "title": "Express Server",
+      "purpose": "Server setup and middleware configuration",
+      "parent": "Backend Architecture"
+    },
+    {
+      "title": "REST API",
+      "purpose": "API endpoints and authentication",
+      "parent": "Backend Architecture"
+    },
+    {
+      "title": "CLI Commands",
+      "purpose": "Command-line interface functionality",
+      "parent": "Backend Architecture"
+    },
+    {
+      "title": "Frontend Architecture",
+      "purpose": "Vue 3 editor application (packages/editor-ui)",
+      "parent": "Architecture Overview"
+    },
+    {
+      "title": "Vue 3 Application",
+      "purpose": "Application structure and composition API usage",
+      "parent": "Frontend Architecture"
+    },
+    {
+      "title": "State Management",
+      "purpose": "Pinia stores and state patterns",
+      "parent": "Frontend Architecture"
+    },
+    {
+      "title": "Canvas Editor",
+      "purpose": "Workflow canvas implementation",
+      "parent": "Frontend Architecture"
+    },
+    {
+      "title": "Node System",
+      "purpose": "How nodes are defined and implemented (packages/nodes-base)",
+      "parent": "Architecture Overview"
+    },
+    {
+      "title": "Node Interface",
+      "purpose": "INode interface and node properties",
+      "parent": "Node System"
+    },
+    {
+      "title": "Node Implementation",
+      "purpose": "Creating custom nodes",
+      "parent": "Node System"
+    },
+    {
+      "title": "Credential Handling",
+      "purpose": "How credentials are managed and used",
+      "parent": "Node System"
+    },
+    {
+      "title": "AI/LangChain Integration",
+      "purpose": "AI nodes architecture (@n8n/nodes-langchain)",
+      "parent": "Architecture Overview",
+      "page_notes": ["This is the LLM nodes system the user is interested in"]
+    },
+    {
+      "title": "LLM Chat Nodes",
+      "purpose": "Chat model integrations (OpenAI, Anthropic, Ollama, etc.)",
+      "parent": "AI/LangChain Integration"
+    },
+    {
+      "title": "AI Agents",
+      "purpose": "Agent node implementation and patterns",
+      "parent": "AI/LangChain Integration"
+    },
+    {
+      "title": "Memory Types",
+      "purpose": "Conversation memory implementations",
+      "parent": "AI/LangChain Integration"
+    },
+    {
+      "title": "AI Tools",
+      "purpose": "Tool nodes for AI agents (HTTP, Calculator, Code, Workflow)",
+      "parent": "AI/LangChain Integration"
+    },
+    {
+      "title": "Design System",
+      "purpose": "Vue component library (@n8n/design-system)"
+    },
+    {
+      "title": "Configuration",
+      "purpose": "Centralized configuration management (@n8n/config)"
+    },
+    {
+      "title": "API Types",
+      "purpose": "Shared TypeScript interfaces (@n8n/api-types)"
+    }
+  ]
+}
